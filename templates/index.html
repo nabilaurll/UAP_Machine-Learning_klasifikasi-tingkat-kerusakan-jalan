@@ -3,405 +3,509 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RoadSense AI — Road Surface Damage Audit</title>
+    <title>RoadSense AI — Audit Kerusakan Jalan</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
       :root {
-        --bg-dark: #0b1120;
-        --bg-card: rgba(17, 25, 43, 0.85);
-        --border: rgba(148, 163, 184, 0.16);
-        --text-main: #f1f5f9;
-        --text-muted: #94a3b8;
-        --accent-cyan: #22d3ee;
-        --accent-blue: #3b82f6;
-        --danger: #ef4444;
-        --warning: #f59e0b;
-        --info: #38bdf8;
+        --bg-page: #f5f3ee;
+        --bg-surface: #ffffff;
+        --bg-dark: #1e242b;
+        --bg-dark-soft: #28303a;
+        --text-dark: #1e242b;
+        --text-muted: #5f6b7a;
+        --text-light: #f8fafc;
+        --accent: #c85a32;
+        --accent-hover: #a84725;
+        --border: #e5e1d8;
+
+        --low: #10b981;
+        --low-bg: #ecfdf5;
+        --med: #d97706;
+        --med-bg: #fffbeb;
+        --crit: #dc2626;
+        --crit-bg: #fef2f2;
       }
 
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family: "Segoe UI", system-ui, sans-serif;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
       }
 
       body {
-        background: radial-gradient(
-          circle at top left,
-          #172554 0%,
-          var(--bg-dark) 45%,
-          #070b14 100%
-        );
-        color: var(--text-main);
-        min-height: 100vh;
+        background: var(--bg-page);
+        color: var(--text-dark);
+        line-height: 1.5;
         overflow-x: hidden;
       }
 
-      /* Animasi Masuk */
-      @keyframes fadeUp {
-        from {
-          opacity: 0;
-          transform: translateY(16px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes pulseDot {
-        0%,
-        100% {
-          box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
-        }
-        50% {
-          box-shadow: 0 0 0 8px rgba(34, 211, 238, 0);
-        }
-      }
-
-      /* Navbar */
-      .navbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 16px 32px;
-        background: rgba(11, 17, 32, 0.78);
-        backdrop-filter: blur(12px);
+      /* ===== NAVBAR (CLEAN & STICKY) ===== */
+      .navbar-wrap {
         border-bottom: 1px solid var(--border);
+        background: rgba(245, 243, 238, 0.92);
+        backdrop-filter: blur(10px);
         position: sticky;
         top: 0;
         z-index: 50;
       }
 
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        max-width: 1220px;
+        width: 100%;
+        margin: 0 auto;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
       .brand {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        font-size: 15px;
       }
-      .brand-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: linear-gradient(
-          135deg,
-          var(--accent-blue),
-          var(--accent-cyan)
-        );
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--text-dark);
+        color: #fff;
         display: grid;
         place-items: center;
         font-weight: 800;
-        font-size: 18px;
-        box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+        font-size: 15px;
       }
-      .brand h1 {
-        font-size: 18px;
-        letter-spacing: 0.3px;
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex-wrap: wrap;
       }
-      .brand p {
-        font-size: 11px;
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-dark);
+      }
+
+      /* ===== BUTTONS ===== */
+      .btn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent);
+        color: #fff !important;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13.5px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-pill:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: var(--text-dark);
+        border: 1px solid #cbd5e1;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-outline:hover {
+        border-color: var(--text-dark);
+        background: rgba(30, 36, 43, 0.04);
+      }
+
+      /* ===== ASYMMETRIC SPLIT HERO ===== */
+      .split-hero {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 46px 24px 36px;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 44px;
+        align-items: center;
+      }
+
+      .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 14px;
+      }
+
+      .hero-tag::before {
+        content: "";
+        width: 22px;
+        height: 2px;
+        background: var(--accent);
+      }
+
+      .split-title {
+        font-size: clamp(34px, 4.4vw, 52px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -1px;
+        color: var(--text-dark);
+        margin-bottom: 16px;
+      }
+
+      .split-title em {
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .split-sub {
+        font-size: 15px;
+        color: var(--text-muted);
+        line-height: 1.65;
+        max-width: 490px;
+        margin-bottom: 24px;
+      }
+
+      .split-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+
+      .mini-stats {
+        display: flex;
+        gap: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .mini-stats div strong {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text-dark);
+      }
+
+      .mini-stats div span {
+        font-size: 12px;
         color: var(--text-muted);
       }
 
-      .nav-actions {
+      /* Kolase 2x2 foto 4 kelas di sisi kanan */
+      .collage-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .collage-card {
+        position: relative;
+        height: 185px;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
+        background: #1e242b;
+      }
+
+      .collage-card:nth-child(2),
+      .collage-card:nth-child(4) {
+        transform: translateY(14px);
+      }
+
+      .collage-card:hover {
+        transform: translateY(-4px) scale(1.01);
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+      }
+
+      .collage-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .collage-label {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(30, 36, 43, 0.84);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        padding: 7px 10px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .collage-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      /* ===== MAIN CONTAINER ===== */
+      .container {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ===== FILTER BAR ===== */
+      .filter-bar {
         display: flex;
         align-items: center;
         gap: 10px;
         flex-wrap: wrap;
+        margin: 38px 0 28px;
       }
 
-      .nav-link {
-        color: #38bdf8;
-        text-decoration: none;
-        font-size: 12px;
+      .filter-label {
+        font-size: 13px;
+        color: var(--text-muted);
         font-weight: 600;
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        background: rgba(56, 189, 248, 0.08);
-        padding: 6px 14px;
+        margin-right: 6px;
+      }
+
+      .filter-pill {
+        padding: 7px 16px;
         border-radius: 999px;
-        transition: all 0.2s ease;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text-dark);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
       }
 
-      .nav-link:hover {
-        background: rgba(56, 189, 248, 0.2);
-        transform: translateY(-1px);
+      .filter-pill.active,
+      .filter-pill:hover {
+        background: var(--text-dark);
+        color: #fff;
+        border-color: var(--text-dark);
       }
 
-      .nav-badge {
-        font-size: 12px;
-        padding: 6px 14px;
-        border-radius: 999px;
-        background: rgba(59, 130, 246, 0.15);
-        border: 1px solid rgba(59, 130, 246, 0.35);
-        color: #93c5fd;
+      /* ===== SECTION HEADER ===== */
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
       }
 
-      /* Main Grid */
-      .container {
-        max-width: 1280px;
-        margin: 24px auto;
-        padding: 0 24px 48px;
+      .section-title {
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 700;
+        color: var(--text-dark);
+        letter-spacing: -0.4px;
+      }
+
+      .section-sub {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* ===== EDITORIAL CLASS CARDS ===== */
+      .class-grid {
         display: grid;
-        grid-template-columns: 1.05fr 1.15fr;
-        gap: 22px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 52px;
       }
 
-      .card {
-        background: var(--bg-card);
+      .class-card {
+        background: var(--bg-surface);
         border: 1px solid var(--border);
         border-radius: 18px;
-        padding: 22px;
-        backdrop-filter: blur(10px);
-        animation: fadeUp 0.6s ease both;
-        transition:
-          transform 0.25s ease,
-          border-color 0.25s ease,
-          box-shadow 0.25s ease;
-      }
-
-      .card:hover {
-        border-color: rgba(34, 211, 238, 0.35);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      }
-
-      .full-width {
-        grid-column: 1 / -1;
-      }
-
-      /* Strip Statistik Dataset */
-      .stats-grid {
-        grid-column: 1 / -1;
+        overflow: hidden;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        animation: fadeUp 0.45s ease both;
-      }
-
-      .stat-card {
-        background: var(--bg-card);
-        border: 1px solid rgba(56, 189, 248, 0.18);
-        border-radius: 16px;
-        padding: 18px 20px;
-        backdrop-filter: blur(10px);
+        grid-template-columns: 1.1fr 1fr;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
         transition:
           transform 0.22s ease,
-          border-color 0.22s ease,
           box-shadow 0.22s ease;
       }
 
-      .stat-card:hover {
+      .class-card:hover {
         transform: translateY(-4px);
-        border-color: rgba(34, 211, 238, 0.55);
-        box-shadow: 0 10px 24px rgba(14, 165, 233, 0.15);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
       }
 
-      .stat-label {
-        font-size: 11px;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+      .class-card.hidden {
+        display: none;
+      }
+
+      .class-img {
+        width: 100%;
+        height: 100%;
+        min-height: 220px;
+        object-fit: cover;
+      }
+
+      .class-body {
+        padding: 20px;
         display: flex;
-        align-items: center;
-        gap: 8px;
+        flex-direction: column;
+        justify-content: space-between;
       }
 
-      .live-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--accent-cyan);
-        animation: pulseDot 2s infinite;
-      }
-
-      .stat-value {
-        font-size: 26px;
-        font-weight: 800;
-        color: var(--text-main);
-        margin: 6px 0 4px;
-      }
-
-      .stat-sub {
-        font-size: 12px;
-        color: var(--text-muted);
-      }
-
-      .split-bar {
-        display: flex;
-        height: 6px;
+      .priority-tag {
+        display: inline-block;
+        padding: 4px 10px;
         border-radius: 999px;
-        overflow: hidden;
-        margin-top: 10px;
-        background: rgba(148, 163, 184, 0.15);
-      }
-      .split-train {
-        width: 70%;
-        background: var(--accent-cyan);
-      }
-      .split-val {
-        width: 15%;
-        background: #a855f7;
-      }
-      .split-test {
-        width: 15%;
-        background: #22c55e;
-      }
-
-      /* Hero + Animated Road Visual */
-      .hero-title {
-        font-size: 28px;
+        font-size: 11px;
         font-weight: 700;
-        line-height: 1.2;
+        letter-spacing: 0.4px;
         margin-bottom: 10px;
-      }
-      .hero-sub {
-        font-size: 14px;
-        color: var(--text-muted);
-        line-height: 1.6;
-        margin-bottom: 18px;
+        width: fit-content;
       }
 
-      .road-animation-box {
-        position: relative;
-        height: 150px;
-        border-radius: 14px;
-        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-        overflow: hidden;
+      .tag-low {
+        background: var(--low-bg);
+        color: var(--low);
+      }
+      .tag-med {
+        background: var(--med-bg);
+        color: var(--med);
+      }
+      .tag-crit {
+        background: var(--crit-bg);
+        color: var(--crit);
+      }
+
+      .class-body h3 {
+        font-size: 19px;
+        margin-bottom: 6px;
+        color: var(--text-dark);
+      }
+
+      .class-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+        line-height: 1.5;
+      }
+
+      /* ===== LIVE AUDIT & GRAD-CAM WORKSPACE ===== */
+      .audit-section {
+        background: var(--bg-surface);
         border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 32px;
+        margin-bottom: 52px;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+      }
+
+      .audit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 28px;
+        margin-top: 20px;
+      }
+
+      .dropzone {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        margin-bottom: 18px;
-      }
-
-      .road-lane {
-        position: absolute;
-        width: 120%;
-        height: 54px;
-        background: #111827;
-        border-top: 2px solid #475569;
-        border-bottom: 2px solid #475569;
-        display: flex;
-        align-items: center;
-        overflow: hidden;
-      }
-
-      .lane-dashes {
-        display: flex;
-        gap: 36px;
-        width: 200%;
-        animation: moveRoad 2.6s linear infinite;
-      }
-
-      .dash {
-        width: 48px;
-        height: 4px;
-        background: #e2e8f0;
-        border-radius: 2px;
-        opacity: 0.7;
-      }
-
-      .radar-pulse {
-        position: absolute;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: rgba(239, 68, 68, 0.85);
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-        animation: pulse 1.8s infinite;
-        z-index: 2;
-      }
-
-      .scan-label {
-        position: absolute;
-        bottom: 10px;
-        right: 14px;
-        font-size: 11px;
-        color: var(--accent-cyan);
-        letter-spacing: 0.8px;
-        font-weight: 600;
-      }
-
-      @keyframes moveRoad {
-        from {
-          transform: translateX(0);
-        }
-        to {
-          transform: translateX(-84px);
-        }
-      }
-
-      @keyframes pulse {
-        0% {
-          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
-        }
-        70% {
-          box-shadow: 0 0 0 22px rgba(239, 68, 68, 0);
-        }
-        100% {
-          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-        }
-      }
-
-      /* Upload Dropzone */
-      .dropzone {
-        display: block;
-        border: 2px dashed rgba(34, 211, 238, 0.4);
-        border-radius: 14px;
-        padding: 28px 18px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 40px 20px;
         text-align: center;
         cursor: pointer;
-        transition: all 0.25s ease;
-        background: rgba(15, 23, 42, 0.55);
+        background: #faf9f6;
+        transition: all 0.2s ease;
+        min-height: 240px;
       }
 
       .dropzone:hover,
       .dropzone.dragover {
-        border-color: var(--accent-cyan);
-        background: rgba(34, 211, 238, 0.08);
-        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: #fdf6f3;
       }
 
       .dropzone input {
         display: none;
       }
-      .btn-primary {
-        margin-top: 14px;
+
+      .btn-audit {
+        margin-top: 16px;
         width: 100%;
-        padding: 12px 18px;
-        border: none;
-        border-radius: 12px;
-        font-weight: 600;
+        justify-content: center;
+        padding: 13px 20px;
         font-size: 15px;
-        color: #0b1120;
-        background: linear-gradient(90deg, var(--accent-cyan), #60a5fa);
-        cursor: pointer;
-        transition:
-          transform 0.2s ease,
-          opacity 0.2s ease;
       }
-      .btn-primary:hover {
-        transform: translateY(-2px);
-      }
-      .btn-primary:disabled {
+
+      .btn-audit:disabled {
         opacity: 0.5;
         cursor: not-allowed;
       }
 
-      /* Live Inspection & Laser Scanner */
       .result-stage {
         position: relative;
         width: 100%;
-        height: 320px;
-        border-radius: 14px;
+        height: 300px;
+        border-radius: 16px;
         overflow: hidden;
-        background: #0f172a;
-        border: 1px solid var(--border);
+        background: #1e242b;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-top: 12px;
       }
 
       .compare-container {
@@ -439,13 +543,12 @@
         bottom: 0;
         left: 50%;
         width: 2px;
-        background: var(--accent-cyan);
-        box-shadow: 0 0 10px var(--accent-cyan);
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
         z-index: 5;
         pointer-events: none;
       }
 
-      /* Laser Scan Overlay */
       .scanner-laser {
         position: absolute;
         left: 0;
@@ -454,10 +557,10 @@
         background: linear-gradient(
           90deg,
           transparent,
-          var(--accent-cyan),
+          var(--accent),
           transparent
         );
-        box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.75);
+        box-shadow: 0 0 18px 4px rgba(200, 90, 50, 0.7);
         display: none;
         z-index: 20;
         animation: laserMove 1.4s ease-in-out infinite alternate;
@@ -465,10 +568,10 @@
 
       @keyframes laserMove {
         from {
-          top: 4%;
+          top: 5%;
         }
         to {
-          top: 94%;
+          top: 93%;
         }
       }
 
@@ -477,380 +580,568 @@
         gap: 8px;
         margin-top: 12px;
       }
+
       .tab-btn {
         flex: 1;
-        padding: 8px;
+        padding: 9px;
         border-radius: 10px;
         border: 1px solid var(--border);
-        background: rgba(15, 23, 42, 0.7);
+        background: #faf9f6;
         color: var(--text-muted);
         font-size: 13px;
+        font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
-      }
-      .tab-btn.active {
-        border-color: var(--accent-cyan);
-        color: var(--text-main);
-        background: rgba(34, 211, 238, 0.14);
+        transition: all 0.2s;
       }
 
-      /* Metrics Row */
+      .tab-btn.active {
+        border-color: var(--text-dark);
+        color: #fff;
+        background: var(--text-dark);
+      }
+
       .pred-metrics {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         margin-top: 14px;
       }
+
       .mini-box {
         padding: 12px 14px;
         border-radius: 12px;
-        background: rgba(15, 23, 42, 0.75);
+        background: #faf9f6;
         border: 1px solid var(--border);
       }
+
       .mini-box small {
         color: var(--text-muted);
         font-size: 11px;
       }
+
       .mini-box .big {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
-        margin-top: 4px;
+        margin-top: 3px;
+        color: var(--text-dark);
       }
 
-      /* Priority Box */
       .priority-box {
         margin-top: 14px;
         padding: 14px 16px;
         border-radius: 12px;
         border: 1px solid var(--border);
-        background: rgba(15, 23, 42, 0.7);
-        transition: all 0.3s ease;
-      }
-      .priority-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        margin-bottom: 6px;
+        background: #faf9f6;
       }
 
-      /* Bottom Charts & Cards */
-      .comp-grid {
+      /* ===== DARK TECHNICAL BANNER ===== */
+      .dark-banner {
+        background: var(--bg-dark);
+        color: var(--text-light);
+        border-radius: 26px;
+        padding: 40px;
+        margin-bottom: 52px;
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 20px;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 32px;
         align-items: center;
-        margin-top: 14px;
       }
 
-      .legend-grid {
+      .dark-banner h2 {
+        font-size: clamp(26px, 3vw, 34px);
+        line-height: 1.18;
+        margin-bottom: 12px;
+      }
+
+      .dark-banner p {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+
+      .spec-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 14px;
-        margin-top: 16px;
+        margin-bottom: 24px;
       }
-      .legend-card {
-        padding: 14px;
-        border-radius: 12px;
+
+      .spec-item {
+        background: var(--bg-dark-soft);
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .spec-item small {
+        display: block;
+        color: #94a3b8;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+      }
+
+      .spec-item strong {
+        font-size: 18px;
+        color: #fff;
+      }
+
+      .spec-item span {
+        display: block;
+        font-size: 12px;
+        color: #cbd5e1;
+        margin-top: 2px;
+      }
+
+      .banner-visual img {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #fff;
+      }
+
+      /* ===== CHART SECTION ===== */
+      .chart-card {
+        background: var(--bg-surface);
         border: 1px solid var(--border);
-        background: rgba(15, 23, 42, 0.65);
-        transition:
-          transform 0.25s ease,
-          border-color 0.25s ease;
+        border-radius: 22px;
+        padding: 28px;
+        margin-bottom: 52px;
       }
-      .legend-card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(56, 189, 248, 0.45);
+
+      footer {
+        text-align: center;
+        padding: 26px 20px 40px;
+        font-size: 13px;
+        color: var(--text-muted);
       }
 
       @media (max-width: 960px) {
-        .container,
-        .comp-grid {
+        .split-hero {
+          grid-template-columns: 1fr;
+          padding-top: 32px;
+        }
+        .collage-card:nth-child(2),
+        .collage-card:nth-child(4) {
+          transform: none;
+        }
+        .class-grid,
+        .audit-grid,
+        .dark-banner {
           grid-template-columns: 1fr;
         }
-        .stats-grid,
-        .legend-grid {
-          grid-template-columns: 1fr 1fr;
+        .class-card {
+          grid-template-columns: 1fr;
         }
       }
     </style>
   </head>
   <body>
-    <nav class="navbar">
-      <div class="brand">
-        <div class="brand-icon">R</div>
-        <div>
-          <h1>RoadSense AI</h1>
-          <p>Road Damage Audit & Repair Prioritization System</p>
+    <!-- ===== NAVBAR ===== -->
+    <div class="navbar-wrap">
+      <nav class="navbar">
+        <a href="/" class="brand">
+          <div class="brand-mark">R</div>
+          <span>ROADSENSE AI</span>
+        </a>
+        <div class="nav-links">
+          <a href="#kelas">Klasifikasi</a>
+          <a href="#audit">Live Audit</a>
+          <a href="#spesifikasi">Ringkasan Model</a>
+          <a href="/evaluasi">Evaluasi</a>
+          <a href="#audit" class="btn-pill">Audit Jalan →</a>
         </div>
-      </div>
+      </nav>
+    </div>
 
-      <div class="nav-actions">
-        <a href="/evaluasi" class="nav-link">Lihat Evaluasi</a>
-        <div class="nav-badge">UMM Informatics Lab · Final Exam</div>
-      </div>
-    </nav>
-
-    <main class="container">
-      <!-- Top Stats Strip: Info Dataset & Data Split -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">
-            <span class="live-dot"></span> Total Dataset
-          </div>
-          <div class="stat-value" data-target="10000">10.000</div>
-          <div class="stat-sub">Dataset RDD2022 (4 kelas kerusakan)</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-label">Data Split Ratio</div>
-          <div class="stat-value">70 / 15 / 15</div>
-          <div class="stat-sub">Train · Validation · Test</div>
-          <div class="split-bar" title="70% Train | 15% Val | 15% Test">
-            <div class="split-train"></div>
-            <div class="split-val"></div>
-            <div class="split-test"></div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-label">Arsitektur Model</div>
-          <div class="stat-value">2 Model</div>
-          <div class="stat-sub">ResNet-50 & MobileNetV3-Large</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-label">Explainable AI</div>
-          <div class="stat-value">Grad-CAM</div>
-          <div class="stat-sub">Visualisasi fokus area kerusakan</div>
-        </div>
-      </section>
-
-      <!-- Left Card: Hero + Upload -->
-      <section class="card">
-        <h2 class="hero-title">AI-Powered Road Surface Damage Audit</h2>
-        <p class="hero-sub">
-          Klasifikasi otomatis 4 jenis kerusakan jalan
-          (<strong>RDD2022</strong>) menggunakan
-          <strong>ResNet-50</strong> dan
-          <strong>MobileNetV3-Large</strong> lengkap dengan visualisasi
-          <strong>Grad-CAM</strong> untuk mendukung keselamatan pengendara roda
-          dua.
+    <!-- ===== ASYMMETRIC SPLIT HERO ===== -->
+    <header class="split-hero">
+      <div>
+        <div class="hero-tag">UMM Informatics Lab · RDD2022</div>
+        <h1 class="split-title">
+          Audit Permukaan Jalan Berbasis <em>Computer Vision</em>
+        </h1>
+        <p class="split-sub">
+          Identifikasi otomatis 4 tingkat kerusakan aspal menggunakan
+          <strong>ResNet-50</strong> dan <strong>MobileNetV3-Large</strong>,
+          lengkap dengan peta fokus <strong>Grad-CAM</strong> untuk penentuan
+          prioritas perbaikan.
         </p>
 
-        <div class="road-animation-box">
-          <div class="road-lane">
-            <div class="lane-dashes">
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-              <div class="dash"></div>
-            </div>
-          </div>
-          <div class="radar-pulse"></div>
-          <span class="scan-label">● AI ROAD SCANNER READY</span>
+        <div class="split-actions">
+          <a href="#audit" class="btn-pill">Mulai Deteksi Foto →</a>
+          <a href="/evaluasi" class="btn-outline">Lihat Evaluasi Model</a>
         </div>
 
-        <label class="dropzone" id="dropzone">
-          <input type="file" id="imageInput" accept="image/*" />
-          <div style="font-size: 28px; margin-bottom: 6px">📤</div>
-          <strong id="fileNameLabel"
-            >Klik atau seret foto permukaan jalan ke sini</strong
-          >
-          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px">
-            Mendukung JPG / PNG (Maks. 10 MB)
-          </p>
-        </label>
+        <div class="mini-stats">
+          <div>
+            <strong>85.93%</strong>
+            <span>Akurasi ResNet-50</span>
+          </div>
+          <div>
+            <strong>10.000</strong>
+            <span>Total Dataset RDD2022</span>
+          </div>
+          <div>
+            <strong>Grad-CAM</strong>
+            <span>Explainable AI (XAI)</span>
+          </div>
+        </div>
+      </div>
 
-        <button class="btn-primary" id="auditBtn" disabled>
-          Mulai Audit AI & Grad-CAM
+      <!-- Kolase 2x2 Interaktif 4 Kelas -->
+      <div class="collage-grid">
+        <div class="collage-card" onclick="filterClass('D00')">
+          <img src="/static/d00.jpg" alt="D00 Longitudinal Crack" />
+          <div class="collage-label">
+            <span>D00 · Longitudinal</span>
+            <span class="collage-dot" style="background: #10b981"></span>
+          </div>
+        </div>
+        <div class="collage-card" onclick="filterClass('D10')">
+          <img src="/static/d10.jpg" alt="D10 Transverse Crack" />
+          <div class="collage-label">
+            <span>D10 · Transverse</span>
+            <span class="collage-dot" style="background: #10b981"></span>
+          </div>
+        </div>
+        <div class="collage-card" onclick="filterClass('D20')">
+          <img src="/static/d20.jpg" alt="D20 Alligator Crack" />
+          <div class="collage-label">
+            <span>D20 · Alligator</span>
+            <span class="collage-dot" style="background: #f59e0b"></span>
+          </div>
+        </div>
+        <div class="collage-card" onclick="filterClass('D40')">
+          <img src="/static/d40.jpg" alt="D40 Pothole" />
+          <div class="collage-label">
+            <span>D40 · Pothole</span>
+            <span class="collage-dot" style="background: #ef4444"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ===== FILTER BAR ===== -->
+      <div class="filter-bar" id="kelas">
+        <span class="filter-label">Filter:</span>
+        <button
+          class="filter-pill active"
+          data-filter="all"
+          onclick="filterClass('all')"
+        >
+          Semua
         </button>
-      </section>
-
-      <!-- Right Card: Live Inspection + Grad-CAM Slider -->
-      <section class="card">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-          "
+        <button
+          class="filter-pill"
+          data-filter="D00"
+          onclick="filterClass('D00')"
         >
-          <h3>Live Inspection & Grad-CAM</h3>
-          <span style="font-size: 12px; color: var(--text-muted)"
-            >Geser garis untuk membandingkan</span
-          >
-        </div>
-
-        <div class="result-stage">
-          <div
-            id="emptyState"
-            style="
-              color: var(--text-muted);
-              font-size: 14px;
-              text-align: center;
-            "
-          >
-            Belum ada foto yang dianalisis.<br />Unggah foto jalan lalu klik
-            <b>Mulai Audit AI</b>.
-          </div>
-          <div class="scanner-laser" id="scannerLaser"></div>
-          <div class="compare-container" id="compareContainer">
-            <img id="imgOriginal" alt="Original Road" />
-            <img id="imgGradcam" class="gradcam-layer" alt="Grad-CAM Overlay" />
-            <div class="slider-line" id="sliderLine"></div>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              class="compare-slider"
-              id="compareSlider"
-            />
-          </div>
-        </div>
-
-        <div class="model-tabs">
-          <button class="tab-btn active" id="tabResnet">
-            Grad-CAM: ResNet-50
-          </button>
-          <button class="tab-btn" id="tabMobilenet">
-            Grad-CAM: MobileNetV3
-          </button>
-        </div>
-
-        <div class="pred-metrics">
-          <div class="mini-box">
-            <small>ResNet-50 (Akurat)</small>
-            <div class="big" id="resLabel">—</div>
-            <small id="resMeta">Confidence: — | Waktu: —</small>
-          </div>
-          <div class="mini-box">
-            <small>MobileNetV3-Large (Cepat)</small>
-            <div class="big" id="mobLabel">—</div>
-            <small id="mobMeta">Confidence: — | Waktu: —</small>
-          </div>
-        </div>
-
-        <div class="priority-box" id="priorityBox">
-          <span
-            class="priority-badge"
-            id="priorityBadge"
-            style="background: rgba(148, 163, 184, 0.2); color: #cbd5e1"
-            >MENUNGGU ANALISIS</span
-          >
-          <p style="font-size: 13px; line-height: 1.5" id="priorityAction">
-            Rekomendasi prioritas perbaikan infrastruktur akan muncul otomatis
-            setelah prediksi selesai.
-          </p>
-        </div>
-      </section>
-
-      <!-- Bottom Card: Model Comparison Chart -->
-      <section class="card full-width">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-          "
+          D00 Longitudinal
+        </button>
+        <button
+          class="filter-pill"
+          data-filter="D10"
+          onclick="filterClass('D10')"
         >
-          <h3>Model Comparison (Hasil Evaluasi Test Set)</h3>
-          <a href="/evaluasi" class="nav-link">Lihat EDA & Learning Curve →</a>
+          D10 Transverse
+        </button>
+        <button
+          class="filter-pill"
+          data-filter="D20"
+          onclick="filterClass('D20')"
+        >
+          D20 Alligator
+        </button>
+        <button
+          class="filter-pill"
+          data-filter="D40"
+          onclick="filterClass('D40')"
+        >
+          D40 Pothole
+        </button>
+      </div>
+
+      <!-- ===== EDITORIAL CLASS CARDS ===== -->
+      <section>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Kelas Kerusakan Jalan</h2>
+            <p class="section-sub">
+              Contoh visual asli dari dataset RDD2022 untuk masing-masing
+              kategori klasifikasi.
+            </p>
+          </div>
+          <a href="#audit" class="btn-outline">Uji Foto Sendiri →</a>
         </div>
 
-        <div class="comp-grid">
-          <div><canvas id="comparisonChart" height="130"></canvas></div>
-          <div style="text-align: center">
+        <div class="class-grid">
+          <article class="class-card" data-class="D00">
             <img
-              src="/static/confusion_matrix_cropped.png"
-              alt="Confusion Matrix"
-              style="
-                width: 100%;
-                border-radius: 12px;
-                border: 1px solid var(--border);
-              "
+              src="/static/d00.jpg"
+              alt="D00 Longitudinal Crack"
+              class="class-img"
             />
-            <p
-              style="font-size: 12px; color: var(--text-muted); margin-top: 6px"
-            >
-              Confusion Matrix berdampingan (ResNet-50 vs MobileNetV3-Large)
+            <div class="class-body">
+              <div>
+                <span class="priority-tag tag-low">LOW PRIORITY</span>
+                <h3>D00 — Longitudinal Crack</h3>
+                <p class="class-meta">
+                  Retak memanjang searah lajur kendaraan pada tahap awal.
+                  Disarankan perawatan <em>crack sealing</em> preventif.
+                </p>
+              </div>
+              <a href="#audit" class="btn-pill">Coba Deteksi →</a>
+            </div>
+          </article>
+
+          <article class="class-card" data-class="D10">
+            <img
+              src="/static/d10.jpg"
+              alt="D10 Transverse Crack"
+              class="class-img"
+            />
+            <div class="class-body">
+              <div>
+                <span class="priority-tag tag-low">LOW PRIORITY</span>
+                <h3>D10 — Transverse Crack</h3>
+                <p class="class-meta">
+                  Retak melintang tegak lurus arah jalan akibat perubahan suhu
+                  atau penyusutan aspal. Penutupan celah ringan.
+                </p>
+              </div>
+              <a href="#audit" class="btn-pill">Coba Deteksi →</a>
+            </div>
+          </article>
+
+          <article class="class-card" data-class="D20">
+            <img
+              src="/static/d20.jpg"
+              alt="D20 Alligator Crack"
+              class="class-img"
+            />
+            <div class="class-body">
+              <div>
+                <span class="priority-tag tag-med">MEDIUM PRIORITY</span>
+                <h3>D20 — Alligator Crack</h3>
+                <p class="class-meta">
+                  Pola retak saling terhubung menyerupai kulit buaya. Indikasi
+                  kerusakan struktur fondasi aspal, perlu pelapisan ulang.
+                </p>
+              </div>
+              <a href="#audit" class="btn-pill">Coba Deteksi →</a>
+            </div>
+          </article>
+
+          <article class="class-card" data-class="D40">
+            <img src="/static/d40.jpg" alt="D40 Pothole" class="class-img" />
+            <div class="class-body">
+              <div>
+                <span class="priority-tag tag-crit">CRITICAL PRIORITY</span>
+                <h3>D40 — Pothole</h3>
+                <p class="class-meta">
+                  Lubang terbuka pada permukaan jalan yang berisiko tinggi bagi
+                  pengendara roda dua. Memerlukan penambalan darurat segera.
+                </p>
+              </div>
+              <a href="#audit" class="btn-pill">Coba Deteksi →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== LIVE AUDIT & GRAD-CAM ===== -->
+      <section class="audit-section" id="audit">
+        <div class="section-header" style="margin-bottom: 6px">
+          <div>
+            <h2 class="section-title">Live Inspection & Grad-CAM</h2>
+            <p class="section-sub">
+              Unggah foto permukaan jalan untuk mendapatkan prediksi dari kedua
+              model sekaligus perbandingan heatmap Grad-CAM.
             </p>
           </div>
         </div>
 
-        <div class="legend-grid">
-          <div class="legend-card" style="border-top: 3px solid var(--danger)">
-            <strong style="color: var(--danger); font-size: 12px"
-              >CRITICAL PRIORITY</strong
-            >
-            <div style="font-weight: 700; margin: 4px 0">D40 - Pothole</div>
-            <p style="font-size: 12px; color: var(--text-muted)">
-              Lubang terbuka berbahaya bagi pengendara roda dua. Penambalan
-              darurat segera.
-            </p>
+        <div class="audit-grid">
+          <div>
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="imageInput" accept="image/*" />
+              <div style="font-size: 32px; margin-bottom: 8px">📷</div>
+              <strong id="fileNameLabel"
+                >Klik atau seret foto jalan ke sini</strong
+              >
+              <p
+                style="
+                  font-size: 12.5px;
+                  color: var(--text-muted);
+                  margin-top: 6px;
+                "
+              >
+                Format JPG / PNG (Maks. 10 MB)
+              </p>
+            </label>
+            <button class="btn-pill btn-audit" id="auditBtn" disabled>
+              Mulai Audit AI & Grad-CAM
+            </button>
           </div>
-          <div class="legend-card" style="border-top: 3px solid var(--warning)">
-            <strong style="color: var(--warning); font-size: 12px"
-              >MEDIUM PRIORITY</strong
-            >
-            <div style="font-weight: 700; margin: 4px 0">
-              D20 - Alligator Crack
+
+          <div>
+            <div class="result-stage">
+              <div
+                id="emptyState"
+                style="
+                  color: #cbd5e1;
+                  font-size: 14px;
+                  text-align: center;
+                  padding: 20px;
+                "
+              >
+                Belum ada foto yang dianalisis.<br />Unggah foto jalan lalu klik
+                <b>Mulai Audit AI</b>.
+              </div>
+              <div class="scanner-laser" id="scannerLaser"></div>
+              <div class="compare-container" id="compareContainer">
+                <img id="imgOriginal" alt="Original Road" />
+                <img
+                  id="imgGradcam"
+                  class="gradcam-layer"
+                  alt="Grad-CAM Overlay"
+                />
+                <div class="slider-line" id="sliderLine"></div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="50"
+                  class="compare-slider"
+                  id="compareSlider"
+                />
+              </div>
             </div>
-            <p style="font-size: 12px; color: var(--text-muted)">
-              Kerusakan fondasi aspal. Dijadwalkan pelapisan ulang (overlay).
-            </p>
-          </div>
-          <div class="legend-card" style="border-top: 3px solid var(--info)">
-            <strong style="color: var(--info); font-size: 12px"
-              >LOW PRIORITY</strong
-            >
-            <div style="font-weight: 700; margin: 4px 0">
-              D00 - Longitudinal
+
+            <div class="model-tabs">
+              <button class="tab-btn active" id="tabResnet">
+                Grad-CAM: ResNet-50
+              </button>
+              <button class="tab-btn" id="tabMobilenet">
+                Grad-CAM: MobileNetV3
+              </button>
             </div>
-            <p style="font-size: 12px; color: var(--text-muted)">
-              Retak memanjang tahap awal. Perawatan crack sealing.
-            </p>
+
+            <div class="pred-metrics">
+              <div class="mini-box">
+                <small>ResNet-50 (Akurat)</small>
+                <div class="big" id="resLabel">—</div>
+                <small id="resMeta">Confidence: — | Waktu: —</small>
+              </div>
+              <div class="mini-box">
+                <small>MobileNetV3-Large (Cepat)</small>
+                <div class="big" id="mobLabel">—</div>
+                <small id="mobMeta">Confidence: — | Waktu: —</small>
+              </div>
+            </div>
+
+            <div class="priority-box" id="priorityBox">
+              <span
+                class="priority-tag"
+                id="priorityBadge"
+                style="background: #e2e8f0; color: #334155; margin-bottom: 6px"
+                >MENUNGGU ANALISIS</span
+              >
+              <p
+                style="font-size: 13px; color: var(--text-dark)"
+                id="priorityAction"
+              >
+                Rekomendasi prioritas perbaikan akan muncul otomatis setelah
+                prediksi selesai.
+              </p>
+            </div>
           </div>
-          <div class="legend-card" style="border-top: 3px solid var(--info)">
-            <strong style="color: var(--info); font-size: 12px"
-              >LOW PRIORITY</strong
-            >
-            <div style="font-weight: 700; margin: 4px 0">D10 - Transverse</div>
-            <p style="font-size: 12px; color: var(--text-muted)">
-              Retak melintang ringan. Penutupan celah preventif.
+        </div>
+      </section>
+
+      <!-- ===== DARK TECHNICAL BANNER ===== -->
+      <section class="dark-banner" id="spesifikasi">
+        <div>
+          <h2>Arsitektur & Ringkasan Dataset RDD2022</h2>
+          <p>
+            Dirancang untuk membandingkan keseimbangan akurasi dan kecepatan
+            inferensi antara arsitektur dalam dan ringan pada 1.500 citra uji.
+          </p>
+
+          <div class="spec-grid">
+            <div class="spec-item">
+              <small>Akurasi Test Set</small>
+              <strong>85.93% vs 82.87%</strong>
+              <span>ResNet-50 · MobileNetV3-Large</span>
+            </div>
+            <div class="spec-item">
+              <small>Total Dataset</small>
+              <strong>10.000 Gambar</strong>
+              <span>1.500 Test (375 / kelas)</span>
+            </div>
+            <div class="spec-item">
+              <small>Data Split Ratio</small>
+              <strong>70 / 15 / 15</strong>
+              <span>Train · Validation · Test</span>
+            </div>
+            <div class="spec-item">
+              <small>Explainable AI (XAI)</small>
+              <strong>Grad-CAM</strong>
+              <span>Visualisasi fokus area kerusakan</span>
+            </div>
+          </div>
+
+          <a href="/evaluasi" class="btn-pill">Lihat EDA & Learning Curve →</a>
+        </div>
+
+        <div class="banner-visual">
+          <img
+            src="/static/confusion_matrix_cropped.png"
+            alt="Confusion Matrix ResNet-50 vs MobileNetV3-Large"
+          />
+        </div>
+      </section>
+
+      <!-- ===== CHART COMPARISON ===== -->
+      <section class="chart-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" style="font-size: 24px">
+              Perbandingan Performa Model
+            </h2>
+            <p class="section-sub">
+              Evaluasi pada 1.500 citra uji (375 per kelas) — akurasi, Macro F1,
+              Recall Pothole, waktu inferensi, dan ukuran file.
             </p>
           </div>
         </div>
+        <canvas id="comparisonChart" height="105"></canvas>
       </section>
     </main>
 
-    <script>
-      // Animasi Count-Up Statistik Dataset
-      document.addEventListener("DOMContentLoaded", () => {
-        const el = document.querySelector(".stat-value[data-target]");
-        if (!el) return;
-        const target = parseInt(el.getAttribute("data-target"), 10);
-        const duration = 900;
-        const start = performance.now();
+    <footer>
+      RoadSense AI · UAP Machine Learning · Universitas Muhammadiyah Malang
+    </footer>
 
-        function update(now) {
-          const progress = Math.min((now - start) / duration, 1);
-          el.textContent = Math.floor(progress * target).toLocaleString(
-            "id-ID",
-          );
-          if (progress < 1) requestAnimationFrame(update);
+    <script>
+      // Filter Kelas
+      function filterClass(cls) {
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === cls);
+        });
+        document.querySelectorAll(".class-card").forEach((card) => {
+          const match = cls === "all" || card.dataset.class === cls;
+          card.classList.toggle("hidden", !match);
+        });
+        if (cls !== "all") {
+          document
+            .getElementById("kelas")
+            .scrollIntoView({ behavior: "smooth" });
         }
-        requestAnimationFrame(update);
-      });
+      }
 
       const imageInput = document.getElementById("imageInput");
       const dropzone = document.getElementById("dropzone");
@@ -867,7 +1158,6 @@
       let selectedFile = null;
       let lastResult = null;
 
-      // Upload handling
       imageInput.addEventListener("change", (e) => {
         if (e.target.files.length) {
           selectedFile = e.target.files[0];
@@ -893,14 +1183,12 @@
         }
       });
 
-      // Slider Grad-CAM
       compareSlider.addEventListener("input", (e) => {
         const val = e.target.value;
         imgGradcam.style.clipPath = `inset(0 0 0 ${val}%)`;
         sliderLine.style.left = `${val}%`;
       });
 
-      // Tabs Switch Grad-CAM
       document
         .getElementById("tabResnet")
         .addEventListener("click", function () {
@@ -917,7 +1205,6 @@
           if (lastResult) imgGradcam.src = lastResult.mobilenet.gradcam_image;
         });
 
-      // Predict Request + Laser Animation
       auditBtn.addEventListener("click", async () => {
         if (!selectedFile) return;
         auditBtn.disabled = true;
@@ -965,7 +1252,6 @@
         }
       });
 
-      // Animated Chart.js Comparison
       new Chart(document.getElementById("comparisonChart"), {
         type: "bar",
         data: {
@@ -980,29 +1266,26 @@
             {
               label: "ResNet-50",
               data: [85.93, 85.81, 90.67, 17.12, 96.65],
-              backgroundColor: "rgba(59, 130, 246, 0.8)",
+              backgroundColor: "#d1a84f",
               borderRadius: 6,
             },
             {
               label: "MobileNetV3-Large",
               data: [82.87, 82.77, 87.73, 6.58, 14.94],
-              backgroundColor: "rgba(34, 211, 238, 0.8)",
+              backgroundColor: "#c85a32",
               borderRadius: 6,
             },
           ],
         },
         options: {
           responsive: true,
-          animation: { duration: 1400, easing: "easeOutQuart" },
-          plugins: { legend: { labels: { color: "#e2e8f0" } } },
+          animation: { duration: 1200, easing: "easeOutQuart" },
+          plugins: { legend: { labels: { color: "#1e242b" } } },
           scales: {
-            x: {
-              ticks: { color: "#94a3b8" },
-              grid: { color: "rgba(148,163,184,0.1)" },
-            },
+            x: { ticks: { color: "#5f6b7a" }, grid: { display: false } },
             y: {
-              ticks: { color: "#94a3b8" },
-              grid: { color: "rgba(148,163,184,0.1)" },
+              ticks: { color: "#5f6b7a" },
+              grid: { color: "rgba(30,36,43,0.08)" },
             },
           },
         },

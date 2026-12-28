@@ -5,158 +5,529 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Evaluasi Model — RoadSense AI</title>
     <style>
+      :root {
+        --bg-page: #f5f3ee;
+        --bg-surface: #ffffff;
+        --bg-dark: #1e242b;
+        --text-dark: #1e242b;
+        --text-muted: #5f6b7a;
+        --accent: #c85a32;
+        --accent-hover: #a84725;
+        --border: #e5e1d8;
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family: "Segoe UI", system-ui, sans-serif;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
       }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
+        background: var(--bg-page);
+        color: var(--text-dark);
+        line-height: 1.5;
         min-height: 100vh;
-        background: radial-gradient(circle at top right, #0f172a, #020617);
-        color: #f8fafc;
-        padding: 24px;
+        overflow-x: hidden;
       }
-      .container {
-        max-width: 1120px;
-        margin: 0 auto;
+
+      /* ===== NAVBAR (SERAGAM DENGAN INDEX) ===== */
+      .navbar-wrap {
+        border-bottom: 1px solid var(--border);
+        background: rgba(245, 243, 238, 0.92);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 50;
       }
-      header {
+
+      .navbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        padding: 16px 24px;
+        max-width: 1220px;
+        width: 100%;
+        margin: 0 auto;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        font-size: 15px;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--text-dark);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 15px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--text-dark);
+      }
+
+      .btn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent);
+        color: #fff !important;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13.5px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-pill:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+
+      /* ===== CONTAINER & PAGE HEADER ===== */
+      .container {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 36px 24px 60px;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
         flex-wrap: wrap;
         gap: 16px;
-        padding-bottom: 20px;
-        margin-bottom: 28px;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        margin-bottom: 30px;
       }
-      .title h1 {
-        font-size: 1.5rem;
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
         font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 8px;
       }
-      .title p {
-        font-size: 0.9rem;
-        color: #94a3b8;
-        margin-top: 4px;
+
+      .eyebrow::before {
+        content: "";
+        width: 22px;
+        height: 2px;
+        background: var(--accent);
       }
-      .btn {
-        padding: 9px 16px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 600;
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        color: #e2e8f0;
-        transition: opacity 0.15s ease;
+
+      .page-header h1 {
+        font-size: clamp(28px, 3.8vw, 40px);
+        font-weight: 800;
+        letter-spacing: -0.6px;
+        color: var(--text-dark);
+        line-height: 1.15;
       }
-      .btn:hover {
-        opacity: 0.85;
+
+      .page-header p {
+        font-size: 14.5px;
+        color: var(--text-muted);
+        margin-top: 6px;
       }
-      .section {
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(56, 189, 248, 0.16);
-        border-radius: 16px;
-        padding: 22px;
-        margin-bottom: 22px;
-        backdrop-filter: blur(10px);
+
+      /* ===== METRICS SUMMARY CARDS ===== */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
       }
-      .section h2 {
-        font-size: 1.1rem;
-        color: #38bdf8;
-        margin-bottom: 14px;
+
+      .model-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px 26px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease;
       }
+
+      .model-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+      }
+
+      .model-card.resnet {
+        border-top: 4px solid var(--bg-dark);
+      }
+
+      .model-card.mobilenet {
+        border-top: 4px solid var(--accent);
+      }
+
+      .model-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        gap: 10px;
+      }
+
+      .model-card-head h2 {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--text-dark);
+      }
+
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.3px;
+      }
+
+      .badge-dark {
+        background: #e2e8f0;
+        color: var(--text-dark);
+      }
+
+      .badge-accent {
+        background: #fdf0eb;
+        color: var(--accent);
+      }
+
+      .stat-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .stat-item {
+        background: #faf9f6;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+
+      .stat-item small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .stat-item strong {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-dark);
+      }
+
+      /* ===== EVALUATION SECTIONS ===== */
+      .section-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      }
+
+      .section-head {
+        margin-bottom: 18px;
+      }
+
+      .section-head h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-dark);
+      }
+
+      .section-head p {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+
       .grid-2 {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 18px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
       }
+
       .img-box {
-        background: rgba(2, 6, 23, 0.6);
-        border: 1px solid rgba(148, 163, 184, 0.15);
-        border-radius: 12px;
-        padding: 12px;
+        background: #faf9f6;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
         text-align: center;
       }
+
       .img-box img {
         width: 100%;
         height: auto;
-        border-radius: 8px;
+        border-radius: 10px;
         display: block;
+        background: #fff;
       }
-      .img-box p.cap {
-        font-size: 0.8rem;
-        color: #94a3b8;
-        margin-top: 8px;
+
+      .img-box .cap {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 10px;
       }
+
       .missing {
-        padding: 36px 16px;
-        color: #64748b;
-        font-size: 0.88rem;
-        border: 1px dashed rgba(148, 163, 184, 0.3);
-        border-radius: 8px;
+        padding: 40px 16px;
+        color: var(--text-muted);
+        font-size: 13px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      /* ===== LIGHTBOX POP-UP ===== */
+      .zoomable {
+        cursor: zoom-in;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .zoomable:hover {
+        transform: scale(1.015);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      }
+
+      .lightbox-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 999;
+        animation: fadeInModal 0.2s ease;
+      }
+
+      .lightbox-modal.active {
+        display: flex;
+      }
+
+      @keyframes fadeInModal {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .lightbox-content {
+        position: relative;
+        max-width: 960px;
+        width: 100%;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        text-align: center;
+      }
+
+      .lightbox-content img {
+        width: 100%;
+        max-height: 75vh;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+
+      .lightbox-caption {
+        margin-top: 12px;
+        font-size: 13.5px;
+        color: #1e242b;
+        font-weight: 600;
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: #c85a32;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        transition: transform 0.15s ease;
+      }
+
+      .lightbox-close:hover {
+        transform: scale(1.1);
+      }
+
+      footer {
+        text-align: center;
+        padding: 10px 20px 36px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 860px) {
+        .metrics-grid,
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .stat-row {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <header>
-        <div class="title">
-          <h1>Dashboard Evaluasi Model — RoadSense AI</h1>
-          <p>ResNet-50 & MobileNetV3-Large · Dataset RDD2022</p>
+    <!-- ===== NAVBAR ===== -->
+    <div class="navbar-wrap">
+      <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">
+          <div class="brand-mark">R</div>
+          <span>ROADSENSE AI</span>
+        </a>
+        <div class="nav-links">
+          <a href="{{ url_for('index') }}#kelas">Klasifikasi</a>
+          <a href="{{ url_for('index') }}#audit">Live Audit</a>
+          <a href="{{ url_for('index') }}#spesifikasi">Ringkasan Model</a>
+          <a href="/evaluasi" class="active">Evaluasi</a>
+          <a href="{{ url_for('index') }}#audit" class="btn-pill"
+            >Audit Jalan →</a
+          >
         </div>
-        <a href="{{ url_for('index') }}" class="btn">← Halaman Deteksi</a>
+      </nav>
+    </div>
+
+    <main class="container">
+      <!-- ===== PAGE HEADER ===== -->
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">UMM Informatics Lab · RDD2022</div>
+          <h1>Evaluasi Performa Model</h1>
+          <p>
+            Perbandingan metrik klasifikasi, Confusion Matrix, Learning Curve,
+            dan EDA pada dataset RDD2022. Klik gambar untuk memperbesar.
+          </p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn-pill"
+          >← Kembali ke Deteksi</a
+        >
       </header>
 
-      <div class="section">
-        <!-- Ringkasan Metrik Evaluasi -->
-    <div class="grid-2" style="margin-bottom: 22px;">
-      <div class="section" style="margin-bottom: 0; border-color: rgba(59, 130, 246, 0.4);">
-        <h2 style="color: #60a5fa; margin-bottom: 8px;">ResNet-50 </h2>
-        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Test Accuracy</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">85.93%</div>
+      <!-- ===== RINGKASAN METRIK ===== -->
+      <section class="metrics-grid">
+        <div class="model-card resnet">
+          <div class="model-card-head">
+            <h2>ResNet-50</h2>
+            <span class="badge badge-dark">BEST ACCURACY</span>
           </div>
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Macro F1</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">85.81%</div>
-          </div>
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Recall Pothole</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">90.67%</div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <small>Test Accuracy</small>
+              <strong>85.93%</strong>
+            </div>
+            <div class="stat-item">
+              <small>Macro F1</small>
+              <strong>85.81%</strong>
+            </div>
+            <div class="stat-item">
+              <small>Recall</small>
+              <strong>90.67%</strong>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="section" style="margin-bottom: 0; border-color: rgba(34, 211, 238, 0.4);">
-        <h2 style="color: #22d3ee; margin-bottom: 8px;">MobileNetV3-Large </h2>
-        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Test Accuracy</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">82.87%</div>
+        <div class="model-card mobilenet">
+          <div class="model-card-head">
+            <h2>MobileNetV3-Large</h2>
+            <span class="badge badge-accent">LIGHTWEIGHT & FAST</span>
           </div>
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Macro F1</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">82.77%</div>
-          </div>
-          <div>
-            <div style="font-size: 0.78rem; color: #94a3b8;">Recall Pothole</div>
-            <div style="font-size: 1.65rem; font-weight: 800;">87.73%</div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <small>Test Accuracy</small>
+              <strong>82.87%</strong>
+            </div>
+            <div class="stat-item">
+              <small>Macro F1</small>
+              <strong>82.77%</strong>
+            </div>
+            <div class="stat-item">
+              <small>Recall </small>
+              <strong>87.73%</strong>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-        <h2>1. Confusion Matrix</h2>
+      </section>
+
+      <!-- ===== 1. CONFUSION MATRIX ===== -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>1. Confusion Matrix</h2>
+          <p>
+            Perbandingan performa klasifikasi ResNet-50 dan MobileNetV3-Large
+            pada 1.500 citra test set (375 per kelas).
+          </p>
+        </div>
         <div class="img-box">
           {% if available.confusion_matrix %}
           <img
             src="{{ url_for('static', filename=assets.confusion_matrix) }}"
-            alt="Confusion Matrix"
+            alt="Confusion Matrix — ResNet-50 vs MobileNetV3-Large"
           />
           <p class="cap">
-            Perbandingan performa klasifikasi ResNet-50 dan MobileNetV3-Large
-            pada test set.
+            Confusion Matrix berdampingan — ResNet-50 vs MobileNetV3-Large.
           </p>
           {% else %}
           <div class="missing">
@@ -165,16 +536,23 @@
           </div>
           {% endif %}
         </div>
-      </div>
+      </section>
 
-      <div class="section">
-        <h2>2. Learning Curve</h2>
+      <!-- ===== 2. LEARNING CURVE ===== -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>2. Learning Curve</h2>
+          <p>
+            Perkembangan akurasi dan loss selama proses training serta validasi
+            untuk kedua arsitektur.
+          </p>
+        </div>
         <div class="grid-2">
           <div class="img-box">
             {% if available.lc_resnet %}
             <img
               src="{{ url_for('static', filename=assets.lc_resnet) }}"
-              alt="Learning Curve ResNet-50"
+              alt="Learning Curve — ResNet-50"
             />
             <p class="cap">Learning Curve — ResNet-50</p>
             {% else %}
@@ -187,7 +565,7 @@
             {% if available.lc_mobilenet %}
             <img
               src="{{ url_for('static', filename=assets.lc_mobilenet) }}"
-              alt="Learning Curve MobileNetV3-Large"
+              alt="Learning Curve — MobileNetV3-Large"
             />
             <p class="cap">Learning Curve — MobileNetV3-Large</p>
             {% else %}
@@ -198,20 +576,67 @@
             {% endif %}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="section">
-      <h2>3. Exploratory Data Analysis (EDA)</h2>
-      <div class="img-box">
-        {% if available.eda %}
-          <img src="{{ url_for('static', filename=assets.eda) }}" alt="EDA Dataset RDD2022" />
-          <p class="cap">Exploratory Data Analysis (EDA) pada dataset RDD2022.</p>
-        {% else %}
-          <div class="missing">File <code>static/{{ assets.eda }}</code> belum ditemukan.</div>
-        {% endif %}
+      <!-- ===== 3. EDA ===== -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2>3. Exploratory Data Analysis (EDA)</h2>
+          <p>
+            Distribusi kelas dan karakteristik dataset RDD2022 yang digunakan
+            dalam pelatihan model.
+          </p>
+        </div>
+        <div class="img-box">
+          {% if available.eda %}
+          <img
+            src="{{ url_for('static', filename=assets.eda) }}"
+            alt="Exploratory Data Analysis (EDA) Dataset RDD2022"
+          />
+          <p class="cap">
+            Exploratory Data Analysis (EDA) pada dataset RDD2022.
+          </p>
+          {% else %}
+          <div class="missing">
+            File <code>static/{{ assets.eda }}</code> belum ditemukan.
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== POP-UP LIGHTBOX MODAL ===== -->
+    <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox()">
+      <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="lightbox-close" onclick="closeLightbox()">×</button>
+        <img id="lightboxImg" src="" alt="Preview" />
+        <p class="lightbox-caption" id="lightboxCaption"></p>
       </div>
     </div>
-      </div>
-    </div>
+
+    <footer>
+      RoadSense AI · UAP Machine Learning · Universitas Muhammadiyah Malang
+    </footer>
+
+    <script>
+      document.querySelectorAll(".img-box img").forEach((img) => {
+        img.classList.add("zoomable");
+        img.title = "Klik untuk memperbesar";
+        img.addEventListener("click", () => {
+          document.getElementById("lightboxImg").src = img.src;
+          document.getElementById("lightboxCaption").textContent =
+            img.alt || "Preview Gambar";
+          document.getElementById("lightboxModal").classList.add("active");
+        });
+      });
+
+      function closeLightbox() {
+        document.getElementById("lightboxModal").classList.remove("active");
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+    </script>
   </body>
 </html>
