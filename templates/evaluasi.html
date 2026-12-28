@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Evaluasi Model — RoadSense AI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top right, #0f172a, #020617);
+        color: #f8fafc;
+        padding: 24px;
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-bottom: 20px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .title p {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        margin-top: 4px;
+      }
+      .btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #e2e8f0;
+        transition: opacity 0.15s ease;
+      }
+      .btn:hover {
+        opacity: 0.85;
+      }
+      .section {
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(56, 189, 248, 0.16);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 22px;
+        backdrop-filter: blur(10px);
+      }
+      .section h2 {
+        font-size: 1.1rem;
+        color: #38bdf8;
+        margin-bottom: 14px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+      .img-box {
+        background: rgba(2, 6, 23, 0.6);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+      }
+      .img-box img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        display: block;
+      }
+      .img-box p.cap {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-top: 8px;
+      }
+      .missing {
+        padding: 36px 16px;
+        color: #64748b;
+        font-size: 0.88rem;
+        border: 1px dashed rgba(148, 163, 184, 0.3);
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="title">
+          <h1>Dashboard Evaluasi Model — RoadSense AI</h1>
+          <p>ResNet-50 & MobileNetV3-Large · Dataset RDD2022</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn">← Halaman Deteksi</a>
+      </header>
+
+      <div class="section">
+        <!-- Ringkasan Metrik Evaluasi -->
+    <div class="grid-2" style="margin-bottom: 22px;">
+      <div class="section" style="margin-bottom: 0; border-color: rgba(59, 130, 246, 0.4);">
+        <h2 style="color: #60a5fa; margin-bottom: 8px;">ResNet-50 </h2>
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Test Accuracy</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">85.93%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Macro F1</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">85.81%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Recall Pothole</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">90.67%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-bottom: 0; border-color: rgba(34, 211, 238, 0.4);">
+        <h2 style="color: #22d3ee; margin-bottom: 8px;">MobileNetV3-Large </h2>
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Test Accuracy</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">82.87%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Macro F1</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">82.77%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">Recall Pothole</div>
+            <div style="font-size: 1.65rem; font-weight: 800;">87.73%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <h2>1. Confusion Matrix</h2>
+        <div class="img-box">
+          {% if available.confusion_matrix %}
+          <img
+            src="{{ url_for('static', filename=assets.confusion_matrix) }}"
+            alt="Confusion Matrix"
+          />
+          <p class="cap">
+            Perbandingan performa klasifikasi ResNet-50 dan MobileNetV3-Large
+            pada test set.
+          </p>
+          {% else %}
+          <div class="missing">
+            File <code>static/{{ assets.confusion_matrix }}</code> belum
+            ditemukan.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>2. Learning Curve</h2>
+        <div class="grid-2">
+          <div class="img-box">
+            {% if available.lc_resnet %}
+            <img
+              src="{{ url_for('static', filename=assets.lc_resnet) }}"
+              alt="Learning Curve ResNet-50"
+            />
+            <p class="cap">Learning Curve — ResNet-50</p>
+            {% else %}
+            <div class="missing">
+              File <code>static/{{ assets.lc_resnet }}</code> belum ditemukan.
+            </div>
+            {% endif %}
+          </div>
+          <div class="img-box">
+            {% if available.lc_mobilenet %}
+            <img
+              src="{{ url_for('static', filename=assets.lc_mobilenet) }}"
+              alt="Learning Curve MobileNetV3-Large"
+            />
+            <p class="cap">Learning Curve — MobileNetV3-Large</p>
+            {% else %}
+            <div class="missing">
+              File <code>static/{{ assets.lc_mobilenet }}</code> belum
+              ditemukan.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+      <h2>3. Exploratory Data Analysis (EDA)</h2>
+      <div class="img-box">
+        {% if available.eda %}
+          <img src="{{ url_for('static', filename=assets.eda) }}" alt="EDA Dataset RDD2022" />
+          <p class="cap">Exploratory Data Analysis (EDA) pada dataset RDD2022.</p>
+        {% else %}
+          <div class="missing">File <code>static/{{ assets.eda }}</code> belum ditemukan.</div>
+        {% endif %}
+      </div>
+    </div>
+      </div>
+    </div>
+  </body>
+</html>
