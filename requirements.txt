@@ -1,7 +1,8 @@
+
 streamlit
 flask
-tensorflow
+tensorflow==2.22.1
 numpy
-pillow
+Pillow
 opencv-python-headless
 matplotlib
