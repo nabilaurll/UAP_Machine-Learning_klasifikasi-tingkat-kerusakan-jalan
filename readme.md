@@ -253,7 +253,7 @@ Open your browser and navigate to:
 ## 🌐 Live Demo
 
 - **Local Development:** `[http://127.0.0.1:5000/](http://127.0.0.1:5000/)`
-- **Deployed Web Application:**
+- **Deployed Web Application:** '[https://roadsanse-ai.streamlit.app/]'
 
 ### Demo Features
 
